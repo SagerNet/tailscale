@@ -647,6 +647,7 @@ func NewLocalBackend(logf logger.Logf, logID logid.PublicID, sys *tsd.System, lo
 		loginFlags:   loginFlags,
 		clock:        clock,
 		logAuth:      logAuthCache{logf: logf},
+		lookupHook:   lookupHook,
 	}
 
 	sys.NoiseRoundTripper.Set(noiseRoundTripper{b})
