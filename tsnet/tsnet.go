@@ -204,6 +204,7 @@ import (
 	"github.com/sagernet/tailscale/logpolicy"
 	"github.com/sagernet/tailscale/logtail"
 	"github.com/sagernet/tailscale/logtail/filch"
+	"github.com/sagernet/tailscale/net/dnscache"
 	"github.com/sagernet/tailscale/net/memnet"
 	"github.com/sagernet/tailscale/net/netmon"
 	"github.com/sagernet/tailscale/net/netx"
@@ -355,6 +356,8 @@ type Server struct {
 	//
 	// This field must be set before calling Start.
 	Tun tun.Device
+
+	LookupHook dnscache.LookupHookFunc
 
 	initOnce            sync.Once
 	initErr             error
@@ -1006,7 +1009,7 @@ func (s *Server) start() (reterr error) {
 	if s.Ephemeral {
 		loginFlags = controlclient.LoginEphemeral
 	}
-	lb, err := ipnlocal.NewLocalBackend(tsLogf, s.logid, sys, loginFlags|controlclient.LocalBackendStartKeyOSNeutral)
+	lb, err := ipnlocal.NewLocalBackend(tsLogf, s.logid, sys, loginFlags|controlclient.LocalBackendStartKeyOSNeutral, s.LookupHook)
 	if err != nil {
 		return fmt.Errorf("NewLocalBackend: %v", err)
 	}
