@@ -138,6 +138,8 @@ type Resolver struct {
 	// returns the original error.
 	LookupIPFallback func(ctx context.Context, host string) ([]netip.Addr, error)
 
+	LookupHook LookupHookFunc
+
 	// TTL is how long to keep entries cached
 	//
 	// If zero, a default (currently 10 minutes) is used.
