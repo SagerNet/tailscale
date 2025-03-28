@@ -40,7 +40,9 @@ import (
 
 	"github.com/axiomhq/hyperloglog"
 	"github.com/go4org/hashtriemap"
+	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/tailscale/client/local"
+	"github.com/sagernet/tailscale/client/tailscale"
 	"github.com/sagernet/tailscale/derp"
 	"github.com/sagernet/tailscale/derp/derpconst"
 	"github.com/sagernet/tailscale/disco"
@@ -208,9 +210,10 @@ type Server struct {
 	// server if the clientKey is a known peer in the network, as specified by a
 	// running tailscaled's client's LocalAPI.
 	verifyClientsLocalTailscaled bool
-
-	verifyClientsURL         string
-	verifyClientsURLFailOpen bool
+	verifyClientLocalClient      []*tailscale.LocalClient
+	verifyClientHTTPClient       []*http.Client
+	verifyClientsURL             []string
+	verifyClientsURLFailOpen     bool
 
 	// disallowedAppNames, if non-nil, is the set of ClientInfo.AppName
 	// values that are not allowed to connect. Mesh peers are exempt.
@@ -614,10 +617,18 @@ func (s *Server) SetVerifyClient(v bool) {
 	s.verifyClientsLocalTailscaled = v
 }
 
+func (s *Server) SetVerifyClientLocalClient(localClient []*tailscale.LocalClient) {
+	s.verifyClientLocalClient = localClient
+}
+
+func (s *Server) SetVerifyClientHTTPClient(httpClient []*http.Client) {
+	s.verifyClientHTTPClient = httpClient
+}
+
 // SetVerifyClientURL sets the admission controller URL to use for verifying clients.
 // If empty, all clients are accepted (unless restricted by SetVerifyClient checking
 // against tailscaled).
-func (s *Server) SetVerifyClientURL(v string) {
+func (s *Server) SetVerifyClientURL(v []string) {
 	s.verifyClientsURL = v
 }
 
@@ -1847,6 +1858,35 @@ func (s *Server) isMeshPeer(info *derp.ClientInfo) bool {
 
 // verifyClient checks whether the client is allowed to connect to the derper,
 // depending on how & whether the server's been configured to verify.
+func (s *Server) admitClientByURL(ctx context.Context, httpClient *http.Client, verifyClientsURL string, jreq []byte, clientKey key.NodePublic, clientIP netip.Addr) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, "POST", verifyClientsURL, bytes.NewReader(jreq))
+	if err != nil {
+		return false, err
+	}
+	res, err := httpClient.Do(req)
+	if err != nil {
+		if s.verifyClientsURLFailOpen {
+			s.logf("admission controller unreachable; allowing client %v", clientKey)
+			return true, nil
+		}
+		return false, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		return false, fmt.Errorf("admission controller: %v", res.Status)
+	}
+	var jres tailcfg.DERPAdmitClientResponse
+	if err := json.NewDecoder(io.LimitReader(res.Body, 4<<10)).Decode(&jres); err != nil {
+		return false, err
+	}
+	if !jres.Allow {
+		return false, fmt.Errorf("admission controller: %v/%v not allowed", clientKey, clientIP)
+	}
+	return true, nil
+}
+
 func (s *Server) verifyClient(ctx context.Context, clientKey key.NodePublic, info *derp.ClientInfo, clientIP netip.Addr) error {
 	if s.isMeshPeer(info) {
 		// Trusted mesh peer. No need to verify further. In fact, verifying
@@ -1874,11 +1914,28 @@ func (s *Server) verifyClient(ctx context.Context, clientKey key.NodePublic, inf
 		}
 	}
 
+	var errors []error
+	if len(s.verifyClientLocalClient) > 0 {
+		for _, verifyClient := range s.verifyClientLocalClient {
+			_, err := verifyClient.WhoIsNodeKey(ctx, clientKey)
+			if err == tailscale.ErrPeerNotFound {
+				errors = append(errors, fmt.Errorf("peer %v not authorized (not found in local tailscaled)", clientKey))
+				continue
+			}
+			if err != nil {
+				if strings.Contains(err.Error(), "invalid 'addr' parameter") {
+					// Issue 12617
+					errors = append(errors, E.New("tailscaled version is too old (out of sync with derper binary)"))
+					continue
+				}
+				errors = append(errors, fmt.Errorf("failed to query local tailscaled status for %v: %w", clientKey, err))
+				continue
+			}
+			return nil
+		}
+	}
 	// admission controller-based verification:
-	if s.verifyClientsURL != "" {
-		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		defer cancel()
-
+	if len(s.verifyClientsURL) > 0 {
 		jreq, err := json.Marshal(&tailcfg.DERPAdmitClientRequest{
 			NodePublic: clientKey,
 			Source:     clientIP,
@@ -1886,30 +1943,25 @@ func (s *Server) verifyClient(ctx context.Context, clientKey key.NodePublic, inf
 		if err != nil {
 			return err
 		}
-		req, err := http.NewRequestWithContext(ctx, "POST", s.verifyClientsURL, bytes.NewReader(jreq))
-		if err != nil {
-			return err
-		}
-		res, err := http.DefaultClient.Do(req)
-		if err != nil {
-			if s.verifyClientsURLFailOpen {
-				s.logf("admission controller unreachable; allowing client %v", clientKey)
+
+		for i, verifyClientsURL := range s.verifyClientsURL {
+			httpClient := http.DefaultClient
+			if i < len(s.verifyClientHTTPClient) && s.verifyClientHTTPClient[i] != nil {
+				httpClient = s.verifyClientHTTPClient[i]
+			}
+			allowed, err := s.admitClientByURL(ctx, httpClient, verifyClientsURL, jreq, clientKey, clientIP)
+			if err != nil {
+				errors = append(errors, err)
+				continue
+			}
+			if allowed {
+				// TODO(bradfitz): add policy for configurable bandwidth rate per client?
 				return nil
 			}
-			return err
 		}
-		defer res.Body.Close()
-		if res.StatusCode != 200 {
-			return fmt.Errorf("admission controller: %v", res.Status)
-		}
-		var jres tailcfg.DERPAdmitClientResponse
-		if err := json.NewDecoder(io.LimitReader(res.Body, 4<<10)).Decode(&jres); err != nil {
-			return err
-		}
-		if !jres.Allow {
-			return fmt.Errorf("admission controller: %v/%v not allowed", clientKey, clientIP)
-		}
-		// TODO(bradfitz): add policy for configurable bandwidth rate per client?
+	}
+	if len(errors) > 0 {
+		return E.Errors(errors...)
 	}
 	return nil
 }
