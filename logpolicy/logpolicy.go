@@ -823,7 +823,7 @@ func MakeDialFunc(netMon *netmon.Monitor, logf logger.Logf) netx.DialFunc {
 	nd := netns.FromDialer(logf, netMon, &net.Dialer{
 		Timeout:   30 * time.Second,
 		KeepAlive: netknob.PlatformTCPKeepAlive(),
-	})
+	}, false)
 	return makeDialFunc(nd.DialContext, netMon, logf)
 }
 

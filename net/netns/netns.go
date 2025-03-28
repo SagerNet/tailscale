@@ -108,7 +108,16 @@ func NewDialer(logf logger.Logf, netMon *netmon.Monitor) Dialer {
 	}
 	return FromDialer(logf, netMon, &net.Dialer{
 		KeepAlive: netknob.PlatformTCPKeepAlive(),
-	})
+	}, false)
+}
+
+func NewDialerAlwaysDirect(logf logger.Logf, netMon *netmon.Monitor) Dialer {
+	if netMon == nil {
+		panic("netns.NewDialer called with nil netMon")
+	}
+	return FromDialer(logf, netMon, &net.Dialer{
+		KeepAlive: netknob.PlatformTCPKeepAlive(),
+	}, true)
 }
 
 // FromDialer configures d to run in a logical network namespace that doesn't
@@ -121,11 +130,11 @@ func NewDialer(logf logger.Logf, netMon *netmon.Monitor) Dialer {
 // The hooks apply to the underlying socket (to the proxy when using SOCKS).
 // When netns is disabled, d gets no namespace setup but may still be wrapped
 // to use SOCKS.
-func FromDialer(logf logger.Logf, netMon *netmon.Monitor, d *net.Dialer) Dialer {
+func FromDialer(logf logger.Logf, netMon *netmon.Monitor, d *net.Dialer, ad bool) Dialer {
 	if netMon == nil {
 		panic("netns.FromDialer called with nil netMon")
 	}
-	if dialer := netMon.Dialer(); dialer != nil {
+	if dialer := netMon.Dialer(); dialer != nil && !ad {
 		return dialerWrapper{dialer}
 	}
 	if d.Control != nil {
