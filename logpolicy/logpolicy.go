@@ -38,8 +38,6 @@ import (
 	"github.com/sagernet/tailscale/logtail"
 	"github.com/sagernet/tailscale/logtail/filch"
 	"github.com/sagernet/tailscale/net/dnscache"
-	"github.com/sagernet/tailscale/net/dnsfallback"
-	"github.com/sagernet/tailscale/net/dnsfallback/fallbacknames"
 	"github.com/sagernet/tailscale/net/netknob"
 	"github.com/sagernet/tailscale/net/netmon"
 	"github.com/sagernet/tailscale/net/netns"
@@ -862,34 +860,7 @@ func dialContext(ctx context.Context, netw, addr string, dial, cachedDial netx.D
 		}
 	}
 
-	// Either regular DNS (via logDNSCache) failed or the IPs it gave us
-	// didn't work, so try again with IPs from bootstrap DNS, but only for
-	// Tailscale's own log servers. See
-	// https://github.com/tailscale/tailscale/issues/21028.
-	host, _, splitErr := net.SplitHostPort(addr)
-	if splitErr != nil {
-		return nil, splitErr
-	}
-	if !fallbacknames.IsTailscaleHost(host) {
-		return nil, err
-	}
-	logf("logtail: dial %q failed: %v (in %v), trying bootstrap...", addr, err, d)
-	ips, err := dnsfallback.MakeLookupFunc(logf, netMon)(ctx, host)
-	if err != nil {
-		return nil, err
-	}
-	if len(ips) == 0 {
-		return nil, fmt.Errorf("no bootstrap DNS results for %q", host)
-	}
-	dialer := dnscache.Dialer(dial, &dnscache.Resolver{
-		SingleHost:             host,
-		SingleHostStaticResult: ips,
-	})
-	c, err = dialer(ctx, netw, addr)
-	if err == nil {
-		logf("logtail: bootstrap dial succeeded")
-	}
-	return c, err
+	return nil, err
 }
 
 // Deprecated: Use [TransportOptions.New] instead.
