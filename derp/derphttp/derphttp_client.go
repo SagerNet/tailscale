@@ -24,6 +24,7 @@ import (
 	"net/netip"
 	"net/url"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -793,6 +794,25 @@ func (c *Client) _DialRegionTLS(ctx context.Context, reg *tailcfg.DERPRegion) (t
 }
 
 func (c *Client) dialContext(ctx context.Context, proto, addr string) (net.Conn, error) {
+	if c.DNSCache != nil {
+		host, port, err := net.SplitHostPort(addr)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := netip.ParseAddr(host); err != nil {
+			_, _, allIPs, err := c.DNSCache.LookupIP(ctx, host)
+			if err != nil {
+				return nil, err
+			}
+			index := slices.IndexFunc(allIPs, func(ip netip.Addr) bool {
+				return proto != "tcp4" && proto != "tcp6" || ip.Unmap().Is4() == (proto == "tcp4")
+			})
+			if index < 0 {
+				return nil, fmt.Errorf("no %s address for %q", proto, host)
+			}
+			addr = net.JoinHostPort(allIPs[index].Unmap().String(), port)
+		}
+	}
 	return netns.NewDialerAlwaysDirect(c.logf, c.netMon).DialContext(ctx, proto, addr)
 }
 
