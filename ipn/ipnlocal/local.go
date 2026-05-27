@@ -281,9 +281,11 @@ type LocalBackend struct {
 	// log stream. Set via [LocalBackend.SetLogUploader]. May be nil.
 	logUploader *logtail.Logger
 	// logAuth caches tokens for authenticated log uploads (for node logs and netlog).
-	logAuth       logAuthCache
-	em            *expiryManager // non-nil; TODO(nickkhyl): move to nodeBackend
-	sshAtomicBool atomic.Bool    // TODO(nickkhyl): move to nodeBackend
+	logAuth             logAuthCache
+	em                  *expiryManager // non-nil; TODO(nickkhyl): move to nodeBackend
+	sshAtomicBool       atomic.Bool    // TODO(nickkhyl): move to nodeBackend
+	externalSSHHostKeys []string
+	externalSSH         atomic.Bool
 	// webClientAtomicBool controls whether the web client is running. This should
 	// be true unless the disable-web-client node attribute has been set.
 	webClientAtomicBool atomic.Bool // TODO(nickkhyl): move to nodeBackend
@@ -3698,7 +3700,7 @@ func (b *LocalBackend) updateFilterLocked(prefs ipn.PrefsView) {
 	localNets, _ := localNetsB.IPSet()
 	logNets, _ := logNetsB.IPSet()
 	var sshPol tailcfg.SSHPolicyView
-	if buildfeatures.HasSSH && haveNetmap && netMap.SSHPolicy != nil {
+	if (buildfeatures.HasSSH || len(b.externalSSHHostKeys) > 0) && haveNetmap && netMap.SSHPolicy != nil {
 		sshPol = netMap.SSHPolicy.View()
 	}
 
@@ -7105,6 +7107,9 @@ func (b *LocalBackend) applyPrefsToHostinfoLocked(hi *tailcfg.Hostinfo, prefs ip
 			}
 		}
 	}
+	if len(sshHostKeys) == 0 && len(b.externalSSHHostKeys) > 0 {
+		sshHostKeys = b.externalSSHHostKeys
+	}
 	hi.SSH_HostKeys = sshHostKeys
 
 	if buildfeatures.HasRelayServer {
@@ -7424,7 +7429,9 @@ func (b *LocalBackend) resetAuthURLLocked() {
 	b.authActor = nil
 }
 
-func (b *LocalBackend) ShouldRunSSH() bool { return b.sshAtomicBool.Load() && envknob.CanSSHD() }
+func (b *LocalBackend) ShouldRunSSH() bool {
+	return b.sshAtomicBool.Load() && envknob.CanSSHD() && !b.externalSSH.Load()
+}
 
 // ShouldRunWebClient reports whether the web client is being run
 // within this tailscaled instance. ShouldRunWebClient is safe to
