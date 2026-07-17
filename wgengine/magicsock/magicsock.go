@@ -3947,11 +3947,20 @@ func (c *Conn) listenGroup(network string, port uint16) (_ []nettype.PacketConn,
 	} else {
 		ctx = sockstats.WithSockStats(ctx, sockstats.LabelMagicsockConnUDP6, c.logf)
 	}
+	var listenPacket func(ctx context.Context, network, address string) (nettype.PacketConn, error)
 	if c.testOnlyPacketListener != nil {
+		listenPacket = nettype.MakePacketListenerWithNetIP(c.testOnlyPacketListener).ListenPacket
+	} else {
+		listenPacket = netns.ListenPacketFunc()
+	}
+	if listenPacket != nil {
 		addr := net.JoinHostPort("", fmt.Sprint(port))
-		pconn, err := nettype.MakePacketListenerWithNetIP(c.testOnlyPacketListener).ListenPacket(ctx, network, addr)
+		pconn, err := listenPacket(ctx, network, addr)
 		if err != nil {
 			return nil, 0, err
+		}
+		if c.testOnlyPacketListener == nil {
+			trySetUDPSocketOptions(pconn, c.logf)
 		}
 		addrStr := pconn.LocalAddr().String()
 		ap, err := netip.ParseAddrPort(addrStr)
