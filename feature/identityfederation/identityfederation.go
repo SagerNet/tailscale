@@ -20,7 +20,6 @@ import (
 	"tailscale.com/internal/client/tailscale"
 	"tailscale.com/ipn"
 	"tailscale.com/util/authretry"
-	"tailscale.com/wif"
 )
 
 func init() {
@@ -38,14 +37,7 @@ func resolveAuthKey(ctx context.Context, args tailscale.ResolveAuthKeyWIFArgs) (
 	}
 
 	if args.IDToken == "" {
-		if args.Audience == "" {
-			return "", errors.New("federated identity requires either an ID token or an audience")
-		}
-		providerIdToken, err := wif.ObtainProviderToken(ctx, args.Audience)
-		if err != nil {
-			return "", fmt.Errorf("could not obtain an ID token for audience %q from the environment: %w; pass --id-token explicitly", args.Audience, err)
-		}
-		args.IDToken = providerIdToken
+		return "", errors.New("federated identity authkeys require --id-token")
 	}
 	if len(args.Tags) == 0 {
 		return "", errors.New("federated identity authkeys require --advertise-tags")
