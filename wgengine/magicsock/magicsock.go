@@ -3951,7 +3951,7 @@ func (c *Conn) listenGroup(network string, port uint16) (_ []nettype.PacketConn,
 	if c.testOnlyPacketListener != nil {
 		listenPacket = nettype.MakePacketListenerWithNetIP(c.testOnlyPacketListener).ListenPacket
 	} else {
-		listenPacket = netns.ListenPacketFunc()
+		listenPacket = c.netMon.ListenPacketFunc()
 	}
 	if listenPacket != nil {
 		addr := net.JoinHostPort("", fmt.Sprint(port))
