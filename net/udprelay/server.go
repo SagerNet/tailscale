@@ -13,9 +13,11 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"net"
 	"net/netip"
 	"runtime"
 	"slices"
+	"strconv"
 	"sync"
 	"syscall"
 	"time"
@@ -376,7 +378,7 @@ const (
 // onlyStaticAddrPorts is true, then dynamic addr:port discovery will be
 // disabled, and only addr:port's set via [Server.SetStaticAddrPorts] will be
 // used. Metrics must be non-nil. knobs may be nil.
-func NewServer(logf logger.Logf, port uint16, onlyStaticAddrPorts bool, metrics *usermetric.Registry, knobs *controlknobs.Knobs) (s *Server, err error) {
+func NewServer(logf logger.Logf, port uint16, onlyStaticAddrPorts bool, hooks netmon.Hooks, metrics *usermetric.Registry, knobs *controlknobs.Knobs) (s *Server, err error) {
 	s = &Server{
 		logf:                  logf,
 		disco:                 key.NewDisco(),
@@ -397,7 +399,7 @@ func NewServer(logf logger.Logf, port uint16, onlyStaticAddrPorts bool, metrics 
 	// in a running client.
 	bus := eventbus.New()
 	s.bus = bus
-	netMon, err := netmon.New(s.bus, logf, netmon.Hooks{})
+	netMon, err := netmon.New(s.bus, logf, hooks)
 	if err != nil {
 		return nil, err
 	}
@@ -654,18 +656,30 @@ func (s *Server) bindSockets(desiredPort uint16) error {
 	// and respects CPU limits/quotas set via cgroups.
 	maxSocketsPerAF := min(16, runtime.GOMAXPROCS(0))
 	control := func(network, address string, c syscall.RawConn) error {
+		if control := s.netMon.ControlFunc(); control != nil {
+			return control(network, address, c)
+		}
 		trySetSOMark(s.logf, s.netMon, network, address, c)
 		return nil
 	}
 	for _, network := range []string{"udp4", "udp6"} {
-		pconns, boundPort, err := sockopts.BindUDPGroup(
-			context.Background(),
-			logger.WithPrefix(s.logf, network+": "),
-			maxSocketsPerAF,
-			control,
-			network,
-			desiredPort,
+		var (
+			pconns    []nettype.PacketConn
+			boundPort uint16
+			err       error
 		)
+		if listenPacket := s.netMon.ListenPacketFunc(); listenPacket != nil {
+			pconns, boundPort, err = listenSingle(listenPacket, network, desiredPort)
+		} else {
+			pconns, boundPort, err = sockopts.BindUDPGroup(
+				context.Background(),
+				logger.WithPrefix(s.logf, network+": "),
+				maxSocketsPerAF,
+				control,
+				network,
+				desiredPort,
+			)
+		}
 		if err != nil {
 			if network == "udp4" {
 				return err
@@ -698,6 +712,19 @@ func (s *Server) bindSockets(desiredPort uint16) error {
 		s.logf("listening on udp6:%d sockets=%d", s.uc6Port, len(s.uc6))
 	}
 	return nil
+}
+
+func listenSingle(listenPacket func(ctx context.Context, network, address string) (nettype.PacketConn, error), network string, port uint16) ([]nettype.PacketConn, uint16, error) {
+	pconn, err := listenPacket(context.Background(), network, net.JoinHostPort("", strconv.Itoa(int(port))))
+	if err != nil {
+		return nil, 0, err
+	}
+	boundAddr, err := netip.ParseAddrPort(pconn.LocalAddr().String())
+	if err != nil {
+		pconn.Close()
+		return nil, 0, err
+	}
+	return []nettype.PacketConn{pconn}, boundAddr.Port(), nil
 }
 
 // Close closes the server.
