@@ -8,10 +8,10 @@ package magicsock
 import (
 	"time"
 
-	"tailscale.com/feature"
-	"tailscale.com/tstime/mono"
-	"tailscale.com/types/key"
-	"tailscale.com/wgengine/wgint"
+	"github.com/sagernet/tailscale/feature"
+	"github.com/sagernet/tailscale/tstime/mono"
+	"github.com/sagernet/tailscale/types/key"
+	"github.com/sagernet/tailscale/wgengine/wgint"
 )
 
 // HookExitNodeHeartbeatStateLocked records idle state and disco pong responses

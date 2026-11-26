@@ -16,9 +16,9 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/sagernet/tailscale/feature"
+	"github.com/sagernet/tailscale/net/dns"
 	"golang.org/x/sys/unix"
-	"tailscale.com/feature"
-	"tailscale.com/net/dns"
 )
 
 func init() {

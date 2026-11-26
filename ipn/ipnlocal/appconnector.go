@@ -6,10 +6,10 @@
 package ipnlocal
 
 import (
-	"tailscale.com/appc"
-	"tailscale.com/types/appctype"
-	"tailscale.com/types/logger"
-	"tailscale.com/util/eventbus"
+	"github.com/sagernet/tailscale/appc"
+	"github.com/sagernet/tailscale/types/appctype"
+	"github.com/sagernet/tailscale/types/logger"
+	"github.com/sagernet/tailscale/util/eventbus"
 )
 
 // appcAppConnector is [appc.AppConnector] in builds that include app

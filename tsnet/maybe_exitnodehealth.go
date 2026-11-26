@@ -5,4 +5,4 @@
 
 package tsnet
 
-import _ "tailscale.com/feature/exitnodehealth"
+import _ "github.com/sagernet/tailscale/feature/exitnodehealth"

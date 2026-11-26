@@ -11,9 +11,9 @@ import (
 	"net/http"
 	"time"
 
-	"tailscale.com/feature"
-	"tailscale.com/ipn"
-	"tailscale.com/tailcfg"
+	"github.com/sagernet/tailscale/feature"
+	"github.com/sagernet/tailscale/ipn"
+	"github.com/sagernet/tailscale/tailcfg"
 )
 
 // TLSCertKeyPair is a TLS public and private key, and whether they were

@@ -8,16 +8,18 @@ import (
 	"slices"
 	"sync"
 
-	"tailscale.com/feature/buildfeatures"
-	"tailscale.com/tailcfg"
-	"tailscale.com/tailcfg/nodecap"
-	"tailscale.com/types/logger"
-	"tailscale.com/types/netmap"
-	"tailscale.com/util/mak"
+	"github.com/sagernet/tailscale/feature/buildfeatures"
+	"github.com/sagernet/tailscale/tailcfg"
+	"github.com/sagernet/tailscale/tailcfg/nodecap"
+	"github.com/sagernet/tailscale/types/logger"
+	"github.com/sagernet/tailscale/types/netmap"
+	"github.com/sagernet/tailscale/util/mak"
 )
 
-type logAuthID string
-type logAuthToken string
+type (
+	logAuthID    string
+	logAuthToken string
+)
 
 // logAuthCache caches log upload auth tokens keyed by auth ID ("nodeid:<nodeID>").
 // Tokens arrive proactively from control via [nodecap.LogUploadAuth]

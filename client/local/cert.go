@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sagernet/tailscale/tailcfg"
 	"go4.org/mem"
-	"tailscale.com/tailcfg"
 )
 
 // rateLimitedError is returned from cert-fetching methods when the

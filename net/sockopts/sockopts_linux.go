@@ -9,8 +9,8 @@ import (
 	"net"
 	"syscall"
 
+	"github.com/sagernet/tailscale/types/nettype"
 	"golang.org/x/sys/unix"
-	"tailscale.com/types/nettype"
 )
 
 // CanShareUDPPort reports whether this platform spreads inbound datagrams

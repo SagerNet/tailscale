@@ -8,7 +8,7 @@ package tsnet
 import (
 	"crypto/tls"
 
-	"tailscale.com/feature"
+	"github.com/sagernet/tailscale/feature"
 )
 
 func (s *Server) getCert(hi *tls.ClientHelloInfo) (*tls.Certificate, error) {

@@ -8,7 +8,7 @@ package health
 import (
 	"net/http"
 
-	"tailscale.com/types/logger"
+	"github.com/sagernet/tailscale/types/logger"
 )
 
 // RegisterLivezHandlers registers a liveness probe at /livez, which fails so

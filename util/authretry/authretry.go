@@ -12,9 +12,9 @@ import (
 	"net/http"
 	"time"
 
+	tsclient "github.com/sagernet/tailscale/client/tailscale"
+	"github.com/sagernet/tailscale/util/backoff"
 	"golang.org/x/oauth2"
-	tsclient "tailscale.com/client/tailscale"
-	"tailscale.com/util/backoff"
 )
 
 // RetryOnTransientFailure calls fn up to attempts times, retrying transient

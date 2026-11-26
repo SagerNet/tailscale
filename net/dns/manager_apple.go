@@ -5,7 +5,7 @@
 
 package dns
 
-import "tailscale.com/feature/buildfeatures"
+import "github.com/sagernet/tailscale/feature/buildfeatures"
 
 // managerCacheFlush holds the Apple-specific cache-flush hook, guarded by Manager.mu.
 type managerCacheFlush struct {

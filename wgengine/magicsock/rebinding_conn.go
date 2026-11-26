@@ -10,13 +10,13 @@ import (
 	"net/netip"
 	"sync/atomic"
 
-	"tailscale.com/control/controlknobs"
-	"tailscale.com/net/batching"
-	"tailscale.com/net/netaddr"
-	"tailscale.com/net/packet"
-	"tailscale.com/net/sockopts"
-	"tailscale.com/syncs"
-	"tailscale.com/types/nettype"
+	"github.com/sagernet/tailscale/control/controlknobs"
+	"github.com/sagernet/tailscale/net/batching"
+	"github.com/sagernet/tailscale/net/netaddr"
+	"github.com/sagernet/tailscale/net/packet"
+	"github.com/sagernet/tailscale/net/sockopts"
+	"github.com/sagernet/tailscale/syncs"
+	"github.com/sagernet/tailscale/types/nettype"
 )
 
 // socketGroup contains sockets sharing one port.

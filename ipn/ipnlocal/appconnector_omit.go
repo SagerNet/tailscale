@@ -8,9 +8,9 @@ package ipnlocal
 import (
 	"net/netip"
 
-	"tailscale.com/types/appctype"
-	"tailscale.com/types/logger"
-	"tailscale.com/util/eventbus"
+	"github.com/sagernet/tailscale/types/appctype"
+	"github.com/sagernet/tailscale/types/logger"
+	"github.com/sagernet/tailscale/util/eventbus"
 )
 
 // appcAppConnector stands in for [tailscale.com/appc.AppConnector] in
@@ -28,8 +28,10 @@ func (*appcAppConnector) Close()                                                
 func (*appcAppConnector) ShouldStoreRoutes() bool                                        { return false }
 func (*appcAppConnector) UpdateDomainsAndRoutes(domains []string, routes []netip.Prefix) {}
 func (*appcAppConnector) DomainRoutes() map[string][]netip.Addr                          { return nil }
-func (*appcAppConnector) ObserveDNSResponse(res []byte) error                            { return nil }
-func (*appcAppConnector) ClearRoutes() error                                             { return nil }
+
+func (*appcAppConnector) ObserveDNSResponse(res []byte) error { return nil }
+
+func (*appcAppConnector) ClearRoutes() error { return nil }
 
 // AppConnector returns nil; app connectors are omitted from this build.
 func (b *LocalBackend) AppConnector() *appcAppConnector { return nil }

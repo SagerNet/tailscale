@@ -8,7 +8,7 @@ package health
 import (
 	"net/http"
 
-	"tailscale.com/types/logger"
+	"github.com/sagernet/tailscale/types/logger"
 )
 
 // RegisterReadyzHandlers registers a readiness probe at /readyz, so each part

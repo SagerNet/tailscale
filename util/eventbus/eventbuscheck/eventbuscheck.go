@@ -22,8 +22,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/sagernet/tailscale/util/set"
 	"golang.org/x/tools/go/packages"
-	"tailscale.com/util/set"
 )
 
 const (

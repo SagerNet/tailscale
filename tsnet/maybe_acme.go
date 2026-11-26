@@ -12,7 +12,7 @@ package tsnet
 import (
 	"crypto/tls"
 
-	_ "tailscale.com/feature/acme"
+	_ "github.com/sagernet/tailscale/feature/acme"
 )
 
 // getCert is the GetCertificate function used by ListenTLS and ListenFunnel.

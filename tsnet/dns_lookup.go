@@ -13,10 +13,9 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/sagernet/tailscale/types/netmap"
+	"github.com/sagernet/tailscale/util/dnsname"
 	dnsmessage "golang.org/x/net/dns/dnsmessage"
-
-	"tailscale.com/types/netmap"
-	"tailscale.com/util/dnsname"
 )
 
 // dnsResolver resolves addresses under the server's current tailnet DNS policy.

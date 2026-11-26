@@ -6,8 +6,8 @@
 package policyclient
 
 import (
-	"tailscale.com/util/syspolicy/pkey"
-	"tailscale.com/util/syspolicy/setting"
+	"github.com/sagernet/tailscale/util/syspolicy/pkey"
+	"github.com/sagernet/tailscale/util/syspolicy/setting"
 )
 
 // PolicySnapshot is an alias for [settings.Snapshot] unless syspolicy is omitted
