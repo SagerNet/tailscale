@@ -104,7 +104,7 @@ var specialBranches = map[string]branchInfo{
 	// Upstream's convention for the Go-module-friendly branch.
 	"gvisor.dev/gvisor": {"https://github.com/google/gvisor", "go"},
 	// Our fork's main branch.
-	"github.com/tailscale/wireguard-go": {"https://github.com/tailscale/wireguard-go", "tailscale"},
+	"github.com/sagernet/wireguard-go": {"https://github.com/sagernet/wireguard-go", "tailscale"},
 	// Our fork has stray upstream-style tags; see tempfork/acme.
 	"github.com/tailscale/golang-x-crypto": {"https://github.com/tailscale/golang-x-crypto", "main"},
 }
@@ -112,7 +112,7 @@ var specialBranches = map[string]branchInfo{
 // aliases maps short names accepted on the command line to module paths.
 var aliases = map[string]string{
 	"gvisor":       "gvisor.dev/gvisor",
-	"wireguard-go": "github.com/tailscale/wireguard-go",
+	"wireguard-go": "github.com/sagernet/wireguard-go",
 }
 
 // toolchainRepo is the git repo that go.toolchain.rev points into.

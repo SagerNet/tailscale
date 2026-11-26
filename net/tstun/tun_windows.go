@@ -5,7 +5,7 @@ package tstun
 
 import (
 	"github.com/sagernet/tailscale/tsconst"
-	"github.com/tailscale/wireguard-go/tun"
+	"github.com/sagernet/wireguard-go/tun"
 	"golang.org/x/sys/windows"
 	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
 )

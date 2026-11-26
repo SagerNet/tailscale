@@ -8,7 +8,7 @@ import (
 	"context"
 
 	"github.com/sagernet/tailscale/util/testenv"
-	"github.com/tailscale/wireguard-go/tun"
+	"github.com/sagernet/wireguard-go/tun"
 )
 
 // forTest is an unexported type to hide the test-only methods on [Wrapper]
