@@ -70,8 +70,8 @@ import (
 	"github.com/sagernet/tailscale/wgengine/filter"
 	"github.com/sagernet/tailscale/wgengine/router"
 	"github.com/sagernet/tailscale/wgengine/wgint"
-	"github.com/tailscale/wireguard-go/conn"
-	"github.com/tailscale/wireguard-go/device"
+	"github.com/sagernet/wireguard-go/conn"
+	"github.com/sagernet/wireguard-go/device"
 	"go4.org/mem"
 )
 
@@ -1516,7 +1516,7 @@ func (c *Conn) networkDown() bool {
 
 // Send implements conn.Bind.
 //
-// See https://pkg.go.dev/github.com/tailscale/wireguard-go/conn#Bind.Send
+// See https://pkg.go.dev/github.com/sagernet/wireguard-go/conn#Bind.Send
 func (c *Conn) Send(buffs [][]byte, ep conn.Endpoint, offset int) error {
 	return c.SendTo(0, buffs, ep, offset)
 }
@@ -3748,6 +3748,9 @@ func (c *connBind) isClosed() bool {
 	return c.closed
 }
 
+func (c *connBind) SetReservedForEndpoint(destination netip.AddrPort, reserved [3]byte) {
+}
+
 // Close closes the connection.
 //
 // Only the first close does anything. Any later closes return nil.
@@ -4829,13 +4832,13 @@ func (c *Conn) HandleDiscoKeyAdvertisement(node tailcfg.NodeView, update packet.
 	metricTSMPDiscoKeyAdvertisementApplied.Add(1)
 }
 
-// PriorityMessageForPeer is a [github.com/tailscale/wireguard-go/device.PeerPriorityMessageFunc]
+// PriorityMessageForPeer is a [github.com/sagernet/wireguard-go/device.PeerPriorityMessageFunc]
 // that returns a marshaled plaintext [packet.TSMPDiscoKeyAdvertisement] if
 // nodeKey supports TSMP, otherwise it returns nil.
 //
 // This callback must be cheap and must not call back into the
-// [github.com/tailscale/wireguard-go/device.Device]. The returned message must
-// not exceed [github.com/tailscale/wireguard-go/device.MaxPriorityMessageContentSize].
+// [github.com/sagernet/wireguard-go/device.Device]. The returned message must
+// not exceed [github.com/sagernet/wireguard-go/device.MaxPriorityMessageContentSize].
 func (c *Conn) PriorityMessageForPeer(nodeKey key.NodePublic) []byte {
 	disco := c.DiscoPublicKey()
 	if disco.IsZero() {

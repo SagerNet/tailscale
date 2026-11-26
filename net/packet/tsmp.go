@@ -287,7 +287,7 @@ type TSMPDiscoKeyAdvertisement struct {
 
 // Marshal marshals ka to a wire representation appropriate for transmission
 // over WireGuard to a remote client. A marshaled [TSMPDiscoKeyAdvertisement]
-// must not exceed [github.com/tailscale/wireguard-go/device.MaxPriorityMessageContentSize],
+// must not exceed [github.com/sagernet/wireguard-go/device.MaxPriorityMessageContentSize],
 // or wireguard-go will reject and discard the payload.
 func (ka *TSMPDiscoKeyAdvertisement) Marshal() ([]byte, error) {
 	var iph Header
