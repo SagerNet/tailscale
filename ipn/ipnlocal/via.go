@@ -11,10 +11,10 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/sagernet/tailscale/envknob"
+	"github.com/sagernet/tailscale/net/routelimits"
+	"github.com/sagernet/tailscale/util/clientmetric"
 	"go4.org/netipx"
-	"tailscale.com/envknob"
-	"tailscale.com/net/routelimits"
-	"tailscale.com/util/clientmetric"
 )
 
 // viaAdditionsEnv is the name of an environment variable that can be set to

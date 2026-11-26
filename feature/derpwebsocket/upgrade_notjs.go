@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 
 	"github.com/coder/websocket"
-	"tailscale.com/derp/derphttp"
-	"tailscale.com/feature"
-	"tailscale.com/net/wsconn"
+	"github.com/sagernet/tailscale/derp/derphttp"
+	"github.com/sagernet/tailscale/feature"
+	"github.com/sagernet/tailscale/net/wsconn"
 )
 
 func init() {

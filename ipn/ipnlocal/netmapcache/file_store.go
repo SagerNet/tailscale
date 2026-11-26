@@ -63,7 +63,7 @@ func (s FileStore) Load(ctx context.Context, key string) ([]byte, error) {
 
 // Store implements part of the [Store] interface.
 func (s FileStore) Store(ctx context.Context, key string, value []byte) error {
-	return os.WriteFile(filepath.Join(string(s), hex.EncodeToString([]byte(key))), value, 0600)
+	return os.WriteFile(filepath.Join(string(s), hex.EncodeToString([]byte(key))), value, 0o600)
 }
 
 // Remove implements part of the [Store] interface.

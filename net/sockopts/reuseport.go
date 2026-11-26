@@ -9,8 +9,8 @@ import (
 	"net"
 	"syscall"
 
-	"tailscale.com/types/logger"
-	"tailscale.com/types/nettype"
+	"github.com/sagernet/tailscale/types/logger"
+	"github.com/sagernet/tailscale/types/nettype"
 )
 
 // BindUDPGroup opens up to n UDP sockets sharing one local port,

@@ -16,8 +16,10 @@ func (*netstack_PacketBuffer) AsViewList() (netstack_ViewList, int) {
 	panic("unreachable")
 }
 
-type netstack_ViewList struct{}
-type netstack_View struct{}
+type (
+	netstack_ViewList struct{}
+	netstack_View     struct{}
+)
 
 func (netstack_ViewList) Front() *netstack_View { panic("unreachable") }
 func (*netstack_View) Next() *netstack_View     { panic("unreachable") }

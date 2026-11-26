@@ -12,9 +12,9 @@
 package ipnlocal
 
 import (
-	"tailscale.com/feature"
-	"tailscale.com/ipn"
-	"tailscale.com/tailcfg"
+	"github.com/sagernet/tailscale/feature"
+	"github.com/sagernet/tailscale/ipn"
+	"github.com/sagernet/tailscale/tailcfg"
 )
 
 const serveEnabled = false

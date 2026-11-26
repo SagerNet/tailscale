@@ -8,11 +8,10 @@ import (
 	"net/netip"
 	"sync"
 
+	"github.com/sagernet/tailscale/feature/buildfeatures"
+	"github.com/sagernet/tailscale/types/netmap"
+	"github.com/sagernet/tailscale/util/dnsname"
 	dnsmessage "golang.org/x/net/dns/dnsmessage"
-
-	"tailscale.com/feature/buildfeatures"
-	"tailscale.com/types/netmap"
-	"tailscale.com/util/dnsname"
 )
 
 // LookupIP resolves host using the tailnet's DNS configuration: MagicDNS,

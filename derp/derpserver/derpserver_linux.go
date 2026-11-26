@@ -15,8 +15,8 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/sagernet/tailscale/net/tcpinfo"
 	"golang.org/x/sys/unix"
-	"tailscale.com/net/tcpinfo"
 )
 
 // recordSavedSyn records the MSS from the connection's saved SYN, if enabled

@@ -13,7 +13,7 @@ import (
 	"slices"
 	"sync"
 
-	"tailscale.com/types/logger"
+	"github.com/sagernet/tailscale/types/logger"
 )
 
 // Probe is a Kubernetes probe server. It serves 200 only once every check

@@ -8,8 +8,8 @@ package mixed
 import (
 	"testing"
 
-	"tailscale.com/util/eventbus"
-	"tailscale.com/util/eventbus/eventbustest"
+	"github.com/sagernet/tailscale/util/eventbus"
+	"github.com/sagernet/tailscale/util/eventbus/eventbustest"
 )
 
 // PubValueSubPtr is published by value but subscribed by pointer.

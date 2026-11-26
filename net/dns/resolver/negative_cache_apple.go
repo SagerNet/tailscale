@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/sagernet/tailscale/util/dnsname"
+	"github.com/sagernet/tailscale/util/lru"
 	dns "golang.org/x/net/dns/dnsmessage"
-	"tailscale.com/util/dnsname"
-	"tailscale.com/util/lru"
 )
 
 const maxRecentNXDomains = 4096

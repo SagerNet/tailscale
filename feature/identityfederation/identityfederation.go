@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sagernet/tailscale/feature"
+	"github.com/sagernet/tailscale/internal/client/tailscale"
+	"github.com/sagernet/tailscale/ipn"
+	"github.com/sagernet/tailscale/util/authretry"
 	"golang.org/x/oauth2"
-	"tailscale.com/feature"
-	"tailscale.com/internal/client/tailscale"
-	"tailscale.com/ipn"
-	"tailscale.com/util/authretry"
 )
 
 func init() {

@@ -5,7 +5,7 @@
 
 package dns
 
-import "tailscale.com/feature/buildfeatures"
+import "github.com/sagernet/tailscale/feature/buildfeatures"
 
 // managerCacheFlush provides no-op cache-flush hooks on platforms without NXDOMAIN tracking.
 type managerCacheFlush struct{}

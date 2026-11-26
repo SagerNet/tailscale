@@ -11,12 +11,12 @@ import (
 	"syscall"
 	"unsafe"
 
+	"github.com/sagernet/tailscale/feature/buildfeatures"
+	"github.com/sagernet/tailscale/tsconst"
+	"github.com/sagernet/tailscale/util/mak"
+	"github.com/sagernet/tailscale/util/must"
 	"golang.org/x/sys/windows"
 	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
-	"tailscale.com/feature/buildfeatures"
-	"tailscale.com/tsconst"
-	"tailscale.com/util/mak"
-	"tailscale.com/util/must"
 )
 
 const (

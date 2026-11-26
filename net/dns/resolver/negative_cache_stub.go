@@ -5,7 +5,7 @@
 
 package resolver
 
-import "tailscale.com/util/dnsname"
+import "github.com/sagernet/tailscale/util/dnsname"
 
 // negativeCache is a no-op on platforms without NXDOMAIN tracking.
 type negativeCache struct{}

@@ -7,8 +7,10 @@ package tsconst
 
 // WintunInterfaceDesc is the description attached to Tailscale
 // interfaces on Windows. This is set by the WinTun driver.
-const WintunInterfaceDesc = "Tailscale Tunnel"
-const WintunInterfaceDesc0_14 = "Wintun Userspace Tunnel"
+const (
+	WintunInterfaceDesc     = "Tailscale Tunnel"
+	WintunInterfaceDesc0_14 = "Wintun Userspace Tunnel"
+)
 
 // WintunInterfaceGUID is the GUID of the Tailscale interface on Windows.
 const WintunInterfaceGUID = "{37217669-42da-4657-a55b-0d995d328250}"

@@ -5,7 +5,7 @@
 
 package policyclient
 
-import "tailscale.com/util/syspolicy/pkey"
+import "github.com/sagernet/tailscale/util/syspolicy/pkey"
 
 // PolicySnapshot is a stub when syspolicy is omitted from the build.
 type policySnapshot struct{}
