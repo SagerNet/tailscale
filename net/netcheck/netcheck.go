@@ -1673,6 +1673,9 @@ func (c *Client) nodeAddrPort(ctx context.Context, n *tailcfg.DERPNode, port int
 	default:
 		return zero, false
 	}
+	if n.HostName == "" {
+		return zero, false
+	}
 
 	// The default lookup function if we don't set UseDNSCache is to use net.DefaultResolver.
 	lookupIPAddr := func(ctx context.Context, host string) ([]netip.Addr, error) {
